@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>qich3n.me — design directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9e7e2; color: #1b1a17; font: 15px/1.55 "Bricolage Grotesque", system-ui, sans-serif; padding: 48px 20px 80px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header.page h1 { font: 400 52px/1 "Instrument Serif", serif; letter-spacing: -0.01em; }
+  header.page p { max-width: 640px; margin-top: 14px; color: #4a4741; }
+  .note { font: 12px/1.6 "JetBrains Mono", monospace; color: #6d6960; margin-top: 10px; }
+  .dir { margin-top: 56px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 860px) { .dir { grid-template-columns: 1fr; } }
+  .tag { font: 600 12px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #6d6960; }
+  .dir h2 { font: 400 38px/1.05 "Instrument Serif", serif; margin: 6px 0 12px; }
+  .dir p { color: #3d3a35; margin-bottom: 10px; }
+  .dir ul { list-style: none; margin: 12px 0; }
+  .dir li { padding: 6px 0; border-top: 1px solid #d3cfc6; font-size: 14px; }
+  .dir li b { font-weight: 600; }
+  .swatches { display: flex; gap: 6px; margin: 12px 0; }
+  .swatches span { width: 34px; height: 34px; border-radius: 6px; border: 1px solid rgba(0,0,0,.12); }
+  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 18px 40px -18px rgba(0,0,0,.35); }
+  .replay { margin-top: 10px; font: 600 12px "JetBrains Mono", monospace; background: #1b1a17; color: #f2ede3; border: 0; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+  .replay:hover { background: #e5482f; }
+  .loader { position: absolute; inset: 0; z-index: 5; }
+  .hero { position: absolute; inset: 0; }
+
+  /* ---------- A · FIELD NOTES ---------- */
+  #A .hero { background: #f2ede3; color: #1b1a17;
+    background-image: linear-gradient(#e2dccf 1px, transparent 1px), linear-gradient(90deg, #e2dccf 1px, transparent 1px);
+    background-size: 22px 22px; padding: 6% 7%; }
+  #A .nav { display: flex; justify-content: space-between; font: 11px "JetBrains Mono", monospace; }
+  #A .nav .stamp { background: #e5482f; color: #f2ede3; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 4px; font: 400 18px "Instrument Serif", serif; transform: rotate(-4deg); }
+  #A .nav .links span { margin-left: 16px; }
+  #A .lab { font: 11px "JetBrains Mono", monospace; color: #e5482f; margin-top: 11%; }
+  #A h3 { font: 400 clamp(46px, 9vw, 104px)/.92 "Instrument Serif", serif; letter-spacing: -0.02em; margin-top: 8px; }
+  #A h3 i { color: #e5482f; }
+  #A .sub { font-size: clamp(12px, 1.5vw, 15px); max-width: 380px; margin-top: 16px; color: #4a4741; }
+  #A .margin { position: absolute; right: 7%; bottom: 9%; font: 400 italic 18px "Instrument Serif", serif; color: #6d6960; transform: rotate(-3deg); text-align: right; }
+  #A .margin:before { content: "↙ "; color: #e5482f; }
+  #A .loader { background: #1b1a17; color: #f2ede3; display: grid; place-items: center; transition: clip-path .9s cubic-bezier(.77,0,.18,1); clip-path: inset(0 0 0 0); }
+  #A .loader.out { clip-path: inset(0 0 100% 0); }
+  #A .word { font: 400 clamp(54px, 11vw, 120px)/1 "Instrument Serif", serif; letter-spacing: -0.02em; display: flex; }
+  #A .word span { display: inline-block; opacity: 0; transform: translateY(40%); transition: opacity .35s, transform .5s cubic-bezier(.2,.8,.2,1); }
+  #A .word span.in { opacity: 1; transform: none; }
+  #A .word span.three { color: #e5482f; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: .78em; align-self: center; }
+  #A .count { position: absolute; left: 6%; bottom: 7%; font: 11px "JetBrains Mono", monospace; color: #8b867b; }
+  #A .count b { color: #f2ede3; }
+  #A .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: #e5482f; width: 0; transition: width .2s linear; }
+
+  /* ---------- B · BOOT LOG ---------- */
+  #B .hero { background: #0d0e0c; color: #e8e2d0; font-family: "JetBrains Mono", monospace; padding: 6% 7%; }
+  #B .hero:after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.18) 2px 3px); }
+  #B .nav { font-size: 11px; color: #7d7866; display: flex; gap: 18px; }
+  #B .nav b { color: #ffb000; }
+  #B .prompt { margin-top: 10%; font-size: clamp(11px, 1.4vw, 14px); color: #7d7866; }
+  #B .prompt b { color: #ffb000; font-weight: 400; }
+  #B h3 { font-weight: 800; font-size: clamp(40px, 8.4vw, 96px); line-height: .95; letter-spacing: -0.04em; margin-top: 8px; color: #ffb000; text-shadow: 0 0 24px rgba(255,176,0,.35); }
+  #B h3 span { color: #e8e2d0; text-shadow: none; }
+  #B .sub { font-size: clamp(11px, 1.35vw, 14px); margin-top: 16px; max-width: 520px; color: #b9b3a1; }
+  #B .cur { display: inline-block; width: .55em; height: 1em; background: #ffb000; vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #B .loader { background: #0d0e0c; color: #b9b3a1; font: clamp(9px, 1.25vw, 13px)/1.7 "JetBrains Mono", monospace; padding: 5% 6%; transition: transform .45s cubic-bezier(.7,0,.3,1), opacity .2s .4s; transform-origin: center; }
+  #B .loader.out { transform: scaleY(.004) scaleX(.6); opacity: 0; }
+  #B .loader .ok { color: #7bd88f; }
+  #B .loader .amb { color: #ffb000; }
+  #B .loader:after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.25) 2px 3px); }
+
+  /* ---------- C · DENOISE ---------- */
+  #C .hero { background: radial-gradient(120% 90% at 80% 10%, #1d2a5c 0%, #0a0f22 55%); color: #e7ebff; padding: 6% 7%; font-family: "Space Grotesk", sans-serif; }
+  #C .nav { display: flex; justify-content: space-between; font-size: 12px; color: #8f9bd0; }
+  #C .nav b { color: #e7ebff; font-weight: 700; letter-spacing: .02em; }
+  #C .lab { margin-top: 8%; font: 11px "JetBrains Mono", monospace; color: #8aa2ff; }
+  #C h3 { font-weight: 700; font-size: clamp(34px, 6.6vw, 78px); line-height: .9; letter-spacing: -0.045em; margin-top: 8px; }
+  #C h3 span { background: linear-gradient(90deg, #8aa2ff, #c6b5ff 50%, #ff9fd0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #C .sub { margin-top: 16px; max-width: 420px; color: #aab3dc; font-size: clamp(12px, 1.5vw, 15px); }
+  #C .dots { position: absolute; right: 6%; top: 24%; width: 34%; aspect-ratio: 1; background-image: radial-gradient(#8aa2ff 1.2px, transparent 1.4px); background-size: 14px 14px; opacity: .45; -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+  #C .loader { background: #0a0f22; transition: opacity .7s ease; }
+  #C .loader.out { opacity: 0; }
+  #C canvas { width: 100%; height: 100%; display: block; }
+  #C .step { position: absolute; left: 6%; bottom: 7%; font: 11px "JetBrains Mono", monospace; color: #8f9bd0; }
+  #C .step b { color: #e7ebff; font-weight: 400; }
+
+  /* ---------- D · DEPARTURES ---------- */
+  #D .hero { background: #141414; color: #f4f1ea; padding: 5.5% 6%; font-family: "Space Grotesk", sans-serif; }
+  #D .top { display: flex; justify-content: space-between; align-items: baseline; }
+  #D .top h3 { font-weight: 700; font-size: clamp(28px, 5.2vw, 58px); letter-spacing: -0.03em; }
+  #D .top h3 span { color: #ffc72c; }
+  #D .clock { font: 600 clamp(11px, 1.4vw, 14px) "JetBrains Mono", monospace; color: #ffc72c; }
+  #D .sub { color: #a9a59c; font-size: clamp(11px, 1.4vw, 14px); margin-top: 4px; }
+  #D table { width: 100%; margin-top: 5%; border-collapse: collapse; font: 600 clamp(9px, 1.35vw, 14px) "JetBrains Mono", monospace; }
+  #D th { text-align: left; color: #77736b; font-weight: 400; font-size: .85em; padding-bottom: 6px; border-bottom: 1px solid #333; }
+  #D td { padding: 7px 0; border-bottom: 1px solid #262626; }
+  #D td.y { color: #ffc72c; }
+  #D td.g { color: #7bd88f; }
+  #D .blink { animation: blink 1.1s steps(1) infinite; }
+  #D .loader { background: #141414; display: grid; place-content: center; gap: 10px; transition: transform .7s cubic-bezier(.77,0,.18,1); }
+  #D .loader.out { transform: translateY(-100%); }
+  #D .row { display: flex; gap: 4px; justify-content: center; }
+  #D .cell { width: clamp(22px, 4.2vw, 46px); height: clamp(32px, 6vw, 66px); background: #222; border-radius: 4px; display: grid; place-items: center; font: 800 clamp(16px, 3.4vw, 38px) "JetBrains Mono", monospace; color: #f4f1ea; position: relative; overflow: hidden; }
+  #D .cell:after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #0b0b0b; }
+  #D .cell.y { color: #ffc72c; }
+  #D .row.small .cell { width: clamp(13px, 2.3vw, 26px); height: clamp(20px, 3.4vw, 38px); font-size: clamp(10px, 1.9vw, 20px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <div class="tag">qich3n.me · redesign</div>
+    <h1>Four directions. Pick one, or mix and match.</h1>
+    <p>Each preview plays its loading animation first, then shows the hero (top of the homepage). Use "replay" to watch the loader again. Every loader is built from something that's yours: your handle <b>qich3n</b>, your path through school and work, or your AI degree.</p>
+    <div class="note">These are mockups to react to, not finished pages. Colors, fonts and wording are all adjustable.</div>
+  </header>
+
+  <!-- A -->
+  <section class="dir">
+    <div>
+      <div class="stage" id="A">
+        <div class="hero">
+          <div class="nav"><div class="stamp">Q</div><div class="links"><span>about</span><span>work</span><span>projects</span><span>contact</span></div></div>
+          <div class="lab">§00 — software engineer · open to work</div>
+          <h3>Qi <i>Chen</i></h3>
+          <div class="sub">Full-stack by trade, AI engineering by training. I build things for the web and keep notes along the way.</div>
+          <div class="margin">CS @ Northeastern '24<br/>MS AI Eng @ WGU '26</div>
+        </div>
+        <div class="loader"><div class="word"></div><div class="count">loading notes — <b>00</b>%</div><div class="bar"></div></div>
+      </div>
+      <button class="replay" data-for="A">↻ replay</button>
+    </div>
+    <div>
+      <div class="tag">Direction A</div>
+      <h2>Field Notes</h2>
+      <p>A warm, editorial feel, like a designer's sketchbook: graph-paper background, a large serif headline, handwritten-style notes in the margins and one red accent. It's calm and stands out from the usual dark developer portfolio.</p>
+      <div class="swatches"><span style="background:#f2ede3"></span><span style="background:#1b1a17"></span><span style="background:#e5482f"></span><span style="background:#8b867b"></span></div>
+      <ul>
+        <li><b>Loader:</b> "qichen" writes itself in, then the <i>e</i> scrambles and lands on a red <b>3</b>, giving <b>qich3n</b>. The dark screen then lifts off like a page.</li>
+        <li><b>Signature touch:</b> a dot grid that ripples under your cursor, plus margin notes beside each section.</li>
+        <li><b>Type:</b> Instrument Serif, Bricolage Grotesque, JetBrains Mono.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="dir">
+    <div>
+      <div class="stage" id="B">
+        <div class="hero">
+          <div class="nav"><b>qi@chen</b><span>~/about</span><span>~/work</span><span>~/projects</span><span>~/contact</span></div>
+          <div class="prompt"><b>qi@chen</b>:~$ whoami</div>
+          <h3>qi<span>_</span>chen</h3>
+          <div class="sub">Software engineer. Full-stack by trade, AI engineering by training. Press <b style="color:#ffb000">/</b> anywhere to open the terminal. <span class="cur"></span></div>
+        </div>
+        <div class="loader"><div class="log"></div></div>
+      </div>
+      <button class="replay" data-for="B">↻ replay</button>
+    </div>
+    <div>
+      <div class="tag">Direction B</div>
+      <h2>Boot Sequence</h2>
+      <p>A warm amber terminal with faint CRT scanlines. Your site "boots" your own history. The whole page can also be driven by typed commands, so it plays as much as it reads.</p>
+      <div class="swatches"><span style="background:#0d0e0c"></span><span style="background:#ffb000"></span><span style="background:#e8e2d0"></span><span style="background:#7bd88f"></span></div>
+      <ul>
+        <li><b>Loader:</b> a boot log made of your real milestones (<code>mount northeastern/bs-cs … ok</code>, <code>load wgu/ms-ai-eng … ok</code>), then the screen collapses to a line like an old CRT switching off.</li>
+        <li><b>Signature touch:</b> a working terminal (<code>help</code>, <code>projects</code>, <code>resume</code>, <code>contact</code>) alongside a normal scrolling page.</li>
+        <li><b>Type:</b> JetBrains Mono throughout.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="dir">
+    <div>
+      <div class="stage" id="C">
+        <div class="hero">
+          <div class="dots"></div>
+          <div class="nav"><b>QI CHEN</b><span>about · work · projects · contact</span></div>
+          <div class="lab">// signal recovered</div>
+          <h3>Qi Chen<br/><span>builds things.</span></h3>
+          <div class="sub">Software engineer with an MS in AI Engineering. Full-stack apps, sentiment models, and the space between them.</div>
+        </div>
+        <div class="loader"><canvas></canvas><div class="step">denoising · step <b>0</b>/40</div></div>
+      </div>
+      <button class="replay" data-for="C">↻ replay</button>
+    </div>
+    <div>
+      <div class="tag">Direction C</div>
+      <h2>Denoise</h2>
+      <p>A nod to your AI Engineering degree. Deep midnight blue, a soft gradient and a clean geometric typeface. Your name comes out of static the way an image diffusion model turns noise into a picture.</p>
+      <div class="swatches"><span style="background:#0a0f22"></span><span style="background:#1d2a5c"></span><span style="background:#8aa2ff"></span><span style="background:#ff9fd0"></span></div>
+      <ul>
+        <li><b>Loader:</b> a field of pixel noise slowly "denoises" into <b>QI CHEN</b> while a step counter ticks down.</li>
+        <li><b>Signature touch:</b> project images briefly dissolve from noise as you scroll to them.</li>
+        <li><b>Type:</b> Space Grotesk with JetBrains Mono.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="dir">
+    <div>
+      <div class="stage" id="D">
+        <div class="hero">
+          <div class="top"><h3>Qi Chen<span>.</span></h3><div class="clock" data-clock>--:--</div></div>
+          <div class="sub">Software engineer · full-stack · AI engineering</div>
+          <table>
+            <tr><th>YEAR</th><th>DESTINATION</th><th>GATE</th><th>STATUS</th></tr>
+            <tr><td>2022</td><td>AMETEK PRECITECH</td><td>C#/.NET</td><td>DEPARTED</td></tr>
+            <tr><td>2023</td><td>KANZOM</td><td>FULL-STACK</td><td>DEPARTED</td></tr>
+            <tr><td>2024</td><td>NORTHEASTERN · BS CS</td><td>B</td><td class="g">ARRIVED</td></tr>
+            <tr><td>2026</td><td>WGU · MS AI ENG</td><td>AI</td><td class="g">ARRIVED</td></tr>
+            <tr><td class="y">NEXT</td><td class="y">YOUR TEAM?</td><td class="y">—</td><td class="y blink">BOARDING</td></tr>
+          </table>
+        </div>
+        <div class="loader"><div class="row big"></div><div class="row small"></div></div>
+      </div>
+      <button class="replay" data-for="D">↻ replay</button>
+    </div>
+    <div>
+      <div class="tag">Direction D</div>
+      <h2>Departures</h2>
+      <p>Your career told as an airport departures board: every job and degree is a "flight", and the next one is boarding. Bold, playful, and easy to remember.</p>
+      <div class="swatches"><span style="background:#141414"></span><span style="background:#ffc72c"></span><span style="background:#f4f1ea"></span><span style="background:#7bd88f"></span></div>
+      <ul>
+        <li><b>Loader:</b> split-flap tiles clatter through letters and settle on <b>QICH3N</b> / <b>NOW BOARDING</b>, then the board slides away.</li>
+        <li><b>Signature touch:</b> project cards styled as boarding passes; the board shows your local time.</li>
+        <li><b>Type:</b> Space Grotesk with JetBrains Mono.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 60) : ms));
+const timers = {};
+function token(id) { timers[id] = (timers[id] || 0) + 1; return timers[id]; }
+function reset(stage) { const l = stage.querySelector(".loader"); l.style.transition = "none"; l.classList.remove("out"); void l.offsetWidth; l.style.transition = ""; return l; }
+
+/* A — qichen → qich3n */
+async function runA() {
+  const t = token("A"), st = document.getElementById("A"), l = reset(st);
+  const word = l.querySelector(".word"), count = l.querySelector(".count b"), bar = l.querySelector(".bar");
+  word.innerHTML = ""; bar.style.width = "0";
+  const letters = "qichen".split("").map(c => { const s = document.createElement("span"); s.textContent = c; word.appendChild(s); return s; });
+  let p = 0; const tick = setInterval(() => { if (timers.A !== t) return clearInterval(tick); p = Math.min(100, p + 3); count.textContent = String(p).padStart(2, "0"); bar.style.width = p + "%"; if (p >= 100) clearInterval(tick); }, 45);
+  await wait(250);
+  for (const s of letters) { if (timers.A !== t) return; s.classList.add("in"); await wait(110); }
+  await wait(250);
+  const e = letters[4], glyphs = "e#%&?$@3ε∃3";
+  for (let i = 0; i < 14; i++) { if (timers.A !== t) return; e.textContent = glyphs[Math.floor(Math.random() * glyphs.length)]; await wait(45); }
+  e.textContent = "3"; e.classList.add("three");
+  await wait(700); if (timers.A !== t) return;
+  l.classList.add("out");
+}
+
+/* B — boot log */
+async function runB() {
+  const t = token("B"), st = document.getElementById("B"), l = reset(st), log = l.querySelector(".log");
+  log.innerHTML = "";
+  const lines = [
+    ["QI-BIOS v3.0 · booting qich3n.me", "amb"],
+    ["mount /edu/northeastern/bs-cs ........ ", "ok", "[ ok ] 2024"],
+    ["load  /work/ametek-precitech ......... ", "ok", "[ ok ] c#/.net"],
+    ["load  /work/kanzom ................... ", "ok", "[ ok ] full-stack"],
+    ["mount /edu/wgu/ms-ai-engineering ..... ", "ok", "[ ok ] 2026"],
+    ["index /projects (senzu, book-explorer, cryptosense, convey-town) ", "ok", "[ ok ]"],
+    ["status: open_to_work=true", "amb"],
+    ["starting session for guest_", "amb"]
+  ];
+  for (const [txt, cls, tail] of lines) {
+    if (timers.B !== t) return;
+    const d = document.createElement("div");
+    log.appendChild(d);
+    for (let i = 0; i <= txt.length; i += 3) { if (timers.B !== t) return; d.textContent = txt.slice(0, i); await wait(8); }
+    if (tail) { const s = document.createElement("span"); s.className = cls; s.textContent = tail; d.textContent = txt; d.appendChild(s); }
+    else { d.className = cls; d.textContent = txt; }
+    await wait(120);
+  }
+  await wait(450); if (timers.B !== t) return;
+  l.classList.add("out");
+}
+
+/* C — denoise */
+async function runC() {
+  const t = token("C"), st = document.getElementById("C"), l = reset(st);
+  const cv = l.querySelector("canvas"), step = l.querySelector(".step b"), ctx = cv.getContext("2d");
+  const W = cv.width = st.clientWidth, H = cv.height = st.clientHeight, cell = Math.max(5, Math.round(W / 130));
+  const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+  const off = document.createElement("canvas"); off.width = cols; off.height = rows;
+  const o = off.getContext("2d"); o.fillStyle = "#fff"; o.textAlign = "center"; o.textBaseline = "middle";
+  o.font = `700 ${Math.floor(rows * 0.34)}px "Space Grotesk", sans-serif`; o.fillText("QI CHEN", cols / 2, rows / 2);
+  const mask = o.getImageData(0, 0, cols, rows).data;
+  const seeds = Array.from({ length: cols * rows }, () => Math.random());
+  const N = 40;
+  for (let s = 0; s <= N; s++) {
+    if (timers.C !== t) return;
+    const noise = Math.pow(1 - s / N, 1.6);
+    ctx.fillStyle = "#0a0f22"; ctx.fillRect(0, 0, W, H);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x, m = mask[i * 4] / 255;
+      const v = m * (1 - noise) + Math.random() * noise * (0.55 + seeds[i] * 0.45);
+      if (v < 0.08) continue;
+      const hue = 228 + (x / cols) * 90;
+      ctx.fillStyle = `hsla(${hue}, 100%, ${55 + v * 25}%, ${Math.min(1, v)})`;
+      const sz = cell * (0.35 + v * 0.55);
+      ctx.fillRect(x * cell + (cell - sz) / 2, y * cell + (cell - sz) / 2, sz, sz);
+    }
+    step.textContent = s;
+    await wait(55);
+  }
+  await wait(650); if (timers.C !== t) return;
+  l.classList.add("out");
+}
+
+/* D — split flap */
+const FLAP = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+async function flapRow(row, text, cls, t) {
+  row.innerHTML = "";
+  const cells = text.split("").map(c => { const d = document.createElement("div"); d.className = "cell"; d.textContent = " "; row.appendChild(d); return [d, c]; });
+  const jobs = cells.map(([d, target], k) => (async () => {
+    await wait(k * 35);
+    const spins = 6 + Math.floor(Math.random() * 10);
+    for (let i = 0; i < spins; i++) { if (timers.D !== t) return; d.textContent = FLAP[Math.floor(Math.random() * FLAP.length)]; await wait(38); }
+    d.textContent = target; if (cls && target === "3") d.classList.add("y");
+  })());
+  await Promise.all(jobs);
+}
+async function runD() {
+  const t = token("D"), st = document.getElementById("D"), l = reset(st);
+  const [big, small] = l.querySelectorAll(".row");
+  big.innerHTML = small.innerHTML = "";
+  await wait(200);
+  await Promise.all([flapRow(big, "QICH3N", true, t), (async () => { await wait(300); await flapRow(small, "NOW BOARDING", false, t); })()]);
+  small.querySelectorAll(".cell").forEach(c => c.classList.add("y"));
+  await wait(800); if (timers.D !== t) return;
+  l.classList.add("out");
+}
+
+const runs = { A: runA, B: runB, C: runC, D: runD };
+document.querySelectorAll(".replay").forEach(b => b.addEventListener("click", () => runs[b.dataset.for]()));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target.dataset.played) { e.target.dataset.played = 1; runs[e.target.id](); } }), { threshold: 0.4 });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => document.querySelectorAll(".stage").forEach(s => io.observe(s)));
+const clock = document.querySelector("[data-clock]");
+setInterval(() => { clock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }, 1000);
+</script>
+</body>
+</html>
