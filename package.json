@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "homepage": "https://qich3n.me/",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "start": "vite",
