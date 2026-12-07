@@ -1,4 +1,6 @@
-src/serviceWorker.js
 package-lock.json
-src/assets/lottie
-
+build
+node_modules
+.github/ISSUE_TEMPLATE
+.github/pull_request_template.md
+.prettierrc

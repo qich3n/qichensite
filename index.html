@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qi Chen — software engineer</title>
+    <meta
+      name="description"
+      content="Qi Chen (qich3n) is a software engineer: full-stack by trade, AI engineering by training."
+    />
+    <meta name="theme-color" content="#0d0e0c" />
+    <link rel="canonical" href="https://qich3n.me/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://qich3n.me/" />
+    <meta property="og:title" content="Qi Chen — software engineer" />
+    <meta
+      property="og:description"
+      content="Full-stack by trade, AI engineering by training."
+    />
+    <meta property="og:image" content="https://qich3n.me/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Qi Chen — software engineer" />
+    <meta
+      name="twitter:description"
+      content="Full-stack by trade, AI engineering by training."
+    />
+    <meta name="twitter:image" content="https://qich3n.me/og.png" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- GitHub Pages SPA fallback: public/404.html sends unknown paths here as ?p=… -->
+    <script>
+      (function (l) {
+        var params = new URLSearchParams(l.search);
+        var p = params.get("p");
+        if (!p) return;
+        var q = params.get("q");
+        window.history.replaceState(null, "", p + (q ? "?" + q : "") + l.hash);
+      })(window.location);
+    </script>
+  </head>
+  <body>
+    <noscript>
+      Qi Chen — software engineer. This site needs JavaScript. Reach me at
+      chen.qi3@northeastern.edu or github.com/qich3n.
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
