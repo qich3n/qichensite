@@ -1,15 +1,86 @@
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {profile, education, tools} from "../data";
-import {useTypewriter} from "../hooks";
+import {useReducedMotion, useTypewriter} from "../hooks";
+import {ACCENTS, setAccent, useAccent, useUnlocked} from "../arcade/store";
+import {sfx} from "../arcade/sound";
+import {LOGO} from "./logo";
 
-const LOGO = [
-  " ▄█████▄   ▄█████▄ ",
-  "██     ██ ██       ",
-  "██     ██ ██       ",
-  "██  ▄▄ ██ ██       ",
-  " ▀█████▀   ▀█████▀ ",
-  "      ▀▀           "
-];
+const GLYPHS = "!<>-_\\/[]{}=+*^?#01";
+
+// Scrambles from the current text to `target`, resolving left to right.
+function useScramble(target) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    if (reduced || from.current === target) {
+      from.current = target;
+      setShown(target);
+      return;
+    }
+    from.current = target;
+    let frame = 0;
+    const frames = 9;
+    const id = setInterval(() => {
+      frame += 1;
+      const settled = Math.floor((frame / frames) * target.length);
+      setShown(
+        [...target]
+          .map((ch, i) =>
+            i < settled ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+          )
+          .join("")
+      );
+      if (frame >= frames) {
+        clearInterval(id);
+        setShown(target);
+      }
+    }, 38);
+    return () => clearInterval(id);
+  }, [target, reduced]);
+  return shown;
+}
+
+function Swatches() {
+  const accent = useAccent();
+  const unlocked = useUnlocked();
+  const pick = hex => {
+    setAccent(hex);
+    sfx.blip();
+  };
+  return (
+    <div className="fetch__swatches">
+      <div className="swatches" role="group" aria-label="Accent color">
+        <button
+          className="swatch swatch--reset"
+          onClick={() => pick(null)}
+          aria-pressed={!accent}
+          title="theme default"
+        >
+          <span className="sr-only">Theme default</span>
+        </button>
+        {ACCENTS.map(a => (
+          <button
+            key={a.hex}
+            className="swatch"
+            style={{"--c": a.hex}}
+            onClick={() => pick(a.hex)}
+            aria-pressed={accent === a.hex}
+            title={a.name}
+          >
+            <span className="sr-only">{a.name}</span>
+          </button>
+        ))}
+        <span className="swatch swatch--fg" aria-hidden="true" />
+      </div>
+      {!unlocked.painter && (
+        <span className="fetch__pick dim" aria-hidden="true">
+          ← pick a color
+        </span>
+      )}
+    </div>
+  );
+}
 
 function lastLogin() {
   const d = new Date();
@@ -30,6 +101,8 @@ export default function Hero({ready, onOpenTerminal}) {
     delay: 250
   });
   const [step, setStep] = useState(0);
+  const [handle, setHandle] = useState(false);
+  const last = useScramble(handle ? "ch3n" : "chen");
 
   useEffect(() => {
     if (!cmdDone) return;
@@ -58,10 +131,26 @@ export default function Hero({ready, onOpenTerminal}) {
           <span className="prompt">qi@chen:~$</span> {cmd}
           {!cmdDone && <span className="cursor" />}
         </p>
-        <h1 className={`hero__name ${step >= 1 ? "is-in" : ""}`}>
-          <span className="glow">qi</span>
-          <span className="hero__underscore">_</span>
-          <span className="glow">chen</span>
+        <h1
+          className={`hero__name ${step >= 1 ? "is-in" : ""}`}
+          aria-label={profile.name}
+          onPointerEnter={e => e.pointerType === "mouse" && setHandle(true)}
+          onPointerLeave={e => e.pointerType === "mouse" && setHandle(false)}
+          onPointerUp={e => e.pointerType !== "mouse" && setHandle(h => !h)}
+        >
+          <span className="glow" aria-hidden="true">
+            qi
+          </span>
+          <span className="hero__underscore" aria-hidden="true">
+            _
+          </span>
+          <span className="glow hero__last" aria-hidden="true">
+            {[...last].map((ch, i) => (
+              <span key={i} className={ch === "3" ? "hero__three" : undefined}>
+                {ch}
+              </span>
+            ))}
+          </span>
         </h1>
         <div className={`hero__rest ${step >= 2 ? "is-in" : ""}`}>
           <p className="hero__tagline">
@@ -114,11 +203,7 @@ export default function Hero({ready, onOpenTerminal}) {
               </div>
             ))}
           </dl>
-          <div className="fetch__swatches" aria-hidden="true">
-            {Array.from({length: 8}, (_, i) => (
-              <span key={i} style={{"--i": i}} />
-            ))}
-          </div>
+          <Swatches />
         </div>
       </aside>
     </header>

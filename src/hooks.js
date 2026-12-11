@@ -54,3 +54,33 @@ export function useTypewriter(text, start, {speed = 38, delay = 0} = {}) {
   }, [text, start, speed, delay, reduced]);
   return [text.slice(0, count), count >= text.length];
 }
+
+const KONAMI = [
+  "arrowup",
+  "arrowup",
+  "arrowdown",
+  "arrowdown",
+  "arrowleft",
+  "arrowright",
+  "arrowleft",
+  "arrowright",
+  "b",
+  "a"
+];
+
+// Calls onCode when the Konami code is typed (outside of text fields).
+export function useKonami(onCode) {
+  useEffect(() => {
+    let recent = [];
+    const onKey = e => {
+      if (/input|textarea|select/i.test(e.target.tagName)) return;
+      recent = [...recent, e.key.toLowerCase()].slice(-KONAMI.length);
+      if (recent.join() === KONAMI.join()) {
+        recent = [];
+        onCode();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCode]);
+}

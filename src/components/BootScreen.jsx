@@ -1,6 +1,8 @@
 import {useEffect, useRef, useState} from "react";
 import {bootLog} from "../data";
 import {useReducedMotion} from "../hooks";
+import {unlock} from "../arcade/store";
+import {sfx} from "../arcade/sound";
 
 const SEEN_KEY = "qich3n:booted";
 
@@ -28,6 +30,7 @@ export default function BootScreen({onDone, full = false}) {
     async function run() {
       const instant = reduced || quick;
       setLines([]);
+      if (full) sfx.boot();
       for (const [text, status] of bootLog) {
         if (cancelled) return;
         const kind = ["head", "note", "last"].includes(status) ? status : "ok";
@@ -64,6 +67,8 @@ export default function BootScreen({onDone, full = false}) {
       if (cancelled) return;
       setPhase("gone");
       onDone();
+      // Sat through the whole thing, or skipped it? Both earn a trophy.
+      if (!quick) unlock(skipRef.current && !reduced ? "skip" : "boot");
     }
     run();
     return () => {

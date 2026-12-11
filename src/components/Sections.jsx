@@ -9,6 +9,10 @@ import {
   profile
 } from "../data";
 import {useInView, useTypewriter} from "../hooks";
+import {GAMES} from "../arcade/games";
+import {ACHIEVEMENTS, play, useBest, useUnlocked} from "../arcade/store";
+import {setSound, soundStore} from "../arcade/sound";
+import {useStore} from "../arcade/createStore";
 
 // Every section opens with a command that types itself when scrolled into view.
 export function Section({id, num, title, cmd, children}) {
@@ -196,6 +200,110 @@ export function Education() {
   );
 }
 
+function GameCard({game, i}) {
+  const best = useBest(game.id);
+  return (
+    <li className="cart" style={{"--d": `${i * 90}ms`}}>
+      <div className="window__bar" aria-hidden="true">
+        <span className="window__dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>~/arcade/{game.file}</span>
+        <span className="window__num">{String(i + 1).padStart(2, "0")}</span>
+      </div>
+      <pre className="cart__screen" aria-hidden="true">
+        {game.preview.join("\n")}
+      </pre>
+      <div className="cart__body">
+        <h3>{game.title}</h3>
+        <p className="cart__blurb">{game.blurb}</p>
+        <p className="cart__meta">
+          <span className="dim">{game.controls}</span>
+          <span>
+            best <b className="accent">{best || "—"}</b>
+            {best > 0 && <span className="dim"> {game.scoreLabel}</span>}
+          </span>
+        </p>
+        <button className="cart__play" onClick={() => play(game.id)}>
+          <span aria-hidden="true">▶ </span>play
+          <span className="sr-only"> {game.title}</span>
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function Trophies() {
+  const unlocked = useUnlocked();
+  const soundOn = useStore(soundStore, s => s.on);
+  const got = ACHIEVEMENTS.filter(a => unlocked[a.id]).length;
+  const total = ACHIEVEMENTS.length;
+  return (
+    <div className="trophies">
+      <div className="trophies__head">
+        <h3>
+          trophies{" "}
+          <span className="dim">
+            {got}/{total}
+          </span>
+        </h3>
+        <span className="trophies__bar" aria-hidden="true">
+          [<span className="accent">{"█".repeat(got)}</span>
+          <span className="bar__empty">{"░".repeat(total - got)}</span>]
+        </span>
+        <button
+          className="link-btn trophies__sound"
+          onClick={() => setSound(!soundOn)}
+          aria-pressed={soundOn}
+        >
+          ♪ sound: {soundOn ? "on" : "off"}
+        </button>
+      </div>
+      <ul className="trophies__grid">
+        {ACHIEVEMENTS.map(a => {
+          const has = !!unlocked[a.id];
+          return (
+            <li key={a.id} className={`trophy ${has ? "is-got" : ""}`}>
+              <span className="trophy__icon" aria-hidden="true">
+                {has ? a.icon : "?"}
+              </span>
+              <span className="trophy__text">
+                <b>{a.title}</b>
+                <span className="sr-only">
+                  {has ? " (unlocked): " : " (locked): "}
+                </span>
+                <span className="dim">{has ? a.desc : a.hint}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="dim trophies__note">
+        Scores and trophies are saved in this browser only.
+      </p>
+    </div>
+  );
+}
+
+export function Arcade() {
+  return (
+    <Section id="arcade" num="06" title="Arcade" cmd="ls ~/arcade">
+      <p className="arcade__lead">
+        Things to do here besides reading. Four small games I built for this
+        site, plus a few secrets hidden around the page.
+      </p>
+      <ul className="carts">
+        {GAMES.map((g, i) => (
+          <GameCard key={g.id} game={g} i={i} />
+        ))}
+      </ul>
+      <Trophies />
+    </Section>
+  );
+}
+
 export function Contact() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -213,7 +321,7 @@ export function Contact() {
     ["resume", "open in google drive", profile.resume]
   ];
   return (
-    <Section id="contact" num="06" title="Contact" cmd="./contact.sh">
+    <Section id="contact" num="07" title="Contact" cmd="./contact.sh">
       <div className="contact">
         <p className="contact__lead">
           Let's build <span className="glow">something.</span>
